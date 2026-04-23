@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -13,6 +14,11 @@ class DockerComposeError(RuntimeError):
 def should_retry_network_error(output: str) -> bool:
     lowered = output.lower()
     return "tls handshake timeout" in lowered or "i/o timeout" in lowered
+
+
+def should_retry_unhealthy_dependency(output: str) -> bool:
+    lowered = output.lower()
+    return "dependency failed to start" in lowered and "is unhealthy" in lowered
 
 
 class DockerComposeService:
@@ -33,7 +39,7 @@ class DockerComposeService:
             str(self.env_path),
             *args,
         ]
-        proc = subprocess.run(cmd, capture_output=True, text=True)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         output = (proc.stdout or "") + (proc.stderr or "")
         if proc.returncode != 0:
             raise DockerComposeError(output.strip() or "docker compose command failed")
@@ -73,10 +79,23 @@ class DockerComposeService:
         raw = self._run(["ps", "--format", "json"])
         if not raw:
             return []
-        rows = json.loads(raw)
+        try:
+            rows = json.loads(raw)
+        except json.JSONDecodeError:
+            rows = None
         if isinstance(rows, list):
             return rows
-        return []
+        if isinstance(rows, dict):
+            return [rows]
+        parsed: list[dict] = []
+        for line in raw.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            item = json.loads(line)
+            if isinstance(item, dict):
+                parsed.append(item)
+        return parsed
 
     def status(self) -> str:
         try:
@@ -121,6 +140,8 @@ class DockerComposeService:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 bufsize=1,
             )
             chunks: list[str] = []
@@ -144,5 +165,11 @@ class DockerComposeService:
                 attempt += 1
                 if on_line:
                     on_line("Network timeout detected from Docker registry. Retrying ...")
+                continue
+            if attempt < retries and should_retry_unhealthy_dependency(output):
+                attempt += 1
+                if on_line:
+                    on_line("Docker dependency is still warming up. Waiting 10 seconds before retry ...")
+                time.sleep(10)
                 continue
             raise DockerComposeError(output.strip() or "docker compose command failed")
