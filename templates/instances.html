@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="row space-between mb">
+  <div>
+    <h1>Instances</h1>
+    <p class="muted">Kelola multiple Supabase self-host dalam satu host Docker.</p>
+  </div>
+  <a href="/instances/new" class="button">+ Deploy Instance</a>
+</section>
+
+{% if not instances %}
+<section class="card">
+  <p>Belum ada instance.</p>
+</section>
+{% endif %}
+
+{% for item in instances %}
+<section class="card">
+  <div class="row space-between">
+    <div>
+      <h2><a href="/instances/{{ item.id }}">{{ item.name }}</a></h2>
+      <p class="muted">{{ item.slug }} | {{ item.status }}</p>
+      <p><a href="{{ item.public_url }}" target="_blank">{{ item.public_url }}</a></p>
+    </div>
+    <div class="pill-group">
+      <span class="pill">Gateway {{ item.gateway_port }}</span>
+      <span class="pill">DB {{ item.db_port }}</span>
+    </div>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

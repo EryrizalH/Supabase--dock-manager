@@ -1,0 +1,2 @@
+[console_scripts]
+dock-manager = dock_manager.cli:main

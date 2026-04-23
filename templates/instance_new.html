@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Deploy Supabase Instance</h1>
+  <p class="muted">Manager akan generate port gateway + DB otomatis, lalu menampilkan progress deploy real-time.</p>
+  {% if error %}
+  <p class="error">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="/instances" class="form">
+    <label>Project Name</label>
+    <input name="name" type="text" placeholder="acme-prod" required />
+    <label>Public Host/IP</label>
+    <input name="host" type="text" value="{{ default_host }}" required />
+    <button type="submit">Deploy</button>
+  </form>
+</section>
+{% endblock %}

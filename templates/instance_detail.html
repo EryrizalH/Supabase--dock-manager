@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="row space-between mb">
+  <div>
+    <h1>{{ instance.name }}</h1>
+    <p class="muted">{{ instance.slug }} | {{ instance.project_name }} | status: {{ instance.status }}</p>
+    <p><a href="{{ instance.public_url }}" target="_blank">{{ instance.public_url }}</a></p>
+    <p class="muted">Dashboard Supabase diakses lewat gateway port random ini, bukan port internal container 8000.</p>
+  </div>
+  <div class="row gap">
+    <form method="post" action="/instances/{{ instance.id }}/start"><button>Start</button></form>
+    <form method="post" action="/instances/{{ instance.id }}/stop"><button>Stop</button></form>
+    <form method="post" action="/instances/{{ instance.id }}/restart"><button>Restart</button></form>
+  </div>
+</section>
+
+{% if action_error %}
+<section class="error mb">
+  {{ action_error }}
+</section>
+{% endif %}
+
+<section class="card mb">
+  <h2>Connection Details</h2>
+  <div class="detail-grid">
+    <div>
+      <span class="label">Dashboard / API URL</span>
+      <code><a href="{{ instance.public_url }}" target="_blank">{{ instance.public_url }}</a></code>
+    </div>
+    <div>
+      <span class="label">Gateway HTTP Port</span>
+      <code>{{ instance.gateway_port }}</code>
+    </div>
+    <div>
+      <span class="label">Database Host</span>
+      <code>{{ instance.host }}</code>
+    </div>
+    <div>
+      <span class="label">Database Port</span>
+      <code>{{ instance.db_port }}</code>
+    </div>
+    <div>
+      <span class="label">Database Name</span>
+      <code>postgres</code>
+    </div>
+    <div>
+      <span class="label">Database User</span>
+      <code>postgres</code>
+    </div>
+    <div>
+      <span class="label">Dashboard User</span>
+      <code>{{ instance.dashboard_user }}</code>
+    </div>
+    <div>
+      <span class="label">Dashboard Password</span>
+      <code>{{ instance.dashboard_password }}</code>
+    </div>
+  </div>
+</section>
+
+<section class="card mb">
+  <h2>Credentials</h2>
+  <p><strong>Anon Key:</strong> <code>{{ instance.anon_key }}</code></p>
+  <p><strong>Service Role:</strong> <code>{{ instance.service_role_key }}</code></p>
+  <p><strong>Base Path:</strong> <code>{{ instance.base_path }}</code></p>
+</section>
+
+<section class="card mb">
+  <h2>Delete Options</h2>
+  <div class="row gap">
+    <form method="post" action="/instances/{{ instance.id }}/delete">
+      <input type="hidden" name="mode" value="preserve" />
+      <button type="submit">Delete (preserve volume)</button>
+    </form>
+    <form method="post" action="/instances/{{ instance.id }}/delete" onsubmit="return confirm('Destroy data permanen?')">
+      <input type="hidden" name="mode" value="destroy" />
+      <button class="danger" type="submit">Destroy (hapus volume)</button>
+    </form>
+  </div>
+</section>
+
+<section class="card mb">
+  <h2>Compose Logs</h2>
+  <p><a href="/instances/{{ instance.id }}/compose-logs" target="_blank">Buka log compose</a></p>
+</section>
+
+<section class="card">
+  <h2>Operation History</h2>
+  {% for log in logs %}
+  <div class="log-item">
+    <div class="row space-between">
+      <span><strong>{{ log.action }}</strong> | {{ log.status }}</span>
+      <span class="muted">{{ log.created_at }}</span>
+    </div>
+    <pre>{{ log.message }}</pre>
+  </div>
+  {% else %}
+  <p class="muted">Belum ada log.</p>
+  {% endfor %}
+</section>
+{% endblock %}

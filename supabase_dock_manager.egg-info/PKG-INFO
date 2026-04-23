@@ -1,0 +1,71 @@
+Metadata-Version: 2.4
+Name: supabase-dock-manager
+Version: 0.1.0
+Summary: Open source Supabase Docker manager built with Python, FastAPI, and HTMX.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1.0.0,>=0.115.0
+Requires-Dist: uvicorn[standard]<1.0.0,>=0.30.0
+Requires-Dist: jinja2<4.0.0,>=3.1.0
+Requires-Dist: sqlalchemy<3.0.0,>=2.0.0
+Requires-Dist: pydantic-settings<3.0.0,>=2.4.0
+Requires-Dist: passlib<2.0.0,>=1.7.4
+Requires-Dist: python-multipart<1.0.0,>=0.0.9
+Requires-Dist: requests<3.0.0,>=2.32.0
+Requires-Dist: itsdangerous<3.0.0,>=2.2.0
+Provides-Extra: dev
+Requires-Dist: pytest<9.0.0,>=8.3.0; extra == "dev"
+
+# Supabase Dock Manager (Python)
+
+Open source web UI untuk deploy dan mengelola multiple Supabase self-hosted berbasis Docker di satu server.
+
+## Stack
+
+- FastAPI + Jinja2 + HTMX
+- SQLite + SQLAlchemy
+- Docker Compose orchestration via Python
+
+## Fitur V1
+
+- Admin login lokal
+- Deploy Supabase instance baru dari template official Supabase Docker
+- Auto-generate host port pair untuk Gateway dan Postgres
+- Start/Stop/Restart instance
+- Delete mode:
+  - Preserve data (`docker compose down`)
+  - Destroy data (`docker compose down -v` + hapus folder instance)
+- Compose logs dan operation history
+
+## Quick Start
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e .[dev]
+```
+
+Inisialisasi admin awal:
+
+```bash
+python -m dock_manager init-admin
+```
+
+Cek dependency host:
+
+```bash
+python -m dock_manager doctor
+```
+
+Jalankan web UI:
+
+```bash
+python -m dock_manager run --host 0.0.0.0 --port 8787
+```
+
+Lalu buka `http://localhost:8787`.
+
+## Catatan
+
+- Manager ini menarik template dari repo Supabase Docker official (`docker-compose.yml` + `.env.example`).
+- Untuk production publik, gunakan reverse proxy HTTPS di depan port gateway instance.

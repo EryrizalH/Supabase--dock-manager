@@ -1,0 +1,39 @@
+[project]
+name = "supabase-dock-manager"
+version = "0.1.0"
+description = "Open source Supabase Docker manager built with Python, FastAPI, and HTMX."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0,<1.0.0",
+  "uvicorn[standard]>=0.30.0,<1.0.0",
+  "jinja2>=3.1.0,<4.0.0",
+  "sqlalchemy>=2.0.0,<3.0.0",
+  "pydantic-settings>=2.4.0,<3.0.0",
+  "passlib>=1.7.4,<2.0.0",
+  "python-multipart>=0.0.9,<1.0.0",
+  "requests>=2.32.0,<3.0.0",
+  "itsdangerous>=2.2.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0,<9.0.0",
+]
+
+[project.scripts]
+dock-manager = "dock_manager.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["dock_manager*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

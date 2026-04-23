@@ -1,0 +1,114 @@
+:root {
+  --bg: #f4f6f8;
+  --text: #12263a;
+  --muted: #5e7286;
+  --card: #ffffff;
+  --border: #d7e0e8;
+  --primary: #007f5f;
+  --danger: #b00020;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: var(--text);
+  background: linear-gradient(180deg, #f3f7ff, var(--bg));
+}
+
+.container { width: min(980px, 92%); margin: 0 auto; }
+.topbar { border-bottom: 1px solid var(--border); background: #fff; }
+.topbar .container { padding: 14px 0; }
+.brand { color: var(--text); text-decoration: none; font-weight: 700; }
+
+h1, h2 { margin: 0 0 8px; }
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+p { margin: 8px 0; }
+
+.row { display: flex; align-items: center; }
+.space-between { justify-content: space-between; }
+.gap { gap: 8px; }
+.mb { margin-bottom: 14px; }
+.muted { color: var(--muted); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.narrow { width: min(420px, 100%); margin: 40px auto; }
+
+.form { display: grid; gap: 8px; }
+input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+button, .button {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button.danger { background: var(--danger); border-color: var(--danger); }
+
+.pill-group { display: flex; gap: 8px; }
+.pill {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.detail-grid > div {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  background: #f7fafc;
+}
+.label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+code {
+  overflow-wrap: anywhere;
+}
+
+.error {
+  background: #ffe6e6;
+  border: 1px solid #ffb3b3;
+  border-radius: 6px;
+  padding: 8px;
+  color: #7b1414;
+}
+
+.log-item {
+  border-top: 1px solid var(--border);
+  padding: 8px 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  background: #f7fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  margin: 8px 0 0;
+}
+
+main.container { padding: 18px 0 30px; }

@@ -1,0 +1,15 @@
+<div class="card mb">
+  <h2>Status: {{ job.status }}</h2>
+  {% if job.status == "success" and job.instance_id %}
+  <p><a href="/instances/{{ job.instance_id }}">Buka instance detail</a></p>
+  {% endif %}
+  {% if job.status == "failed" and job.error %}
+  <p class="error">{{ job.error }}</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Progress Logs</h2>
+  <pre>{% if job.lines %}{% for line in job.lines %}{{ line }}
+{% endfor %}{% else %}Menunggu proses deploy dimulai...{% endif %}</pre>
+</div>

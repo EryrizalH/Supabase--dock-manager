@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="row space-between mb">
+  <div>
+    <h1>Deploy Progress</h1>
+    <p class="muted">Job {{ job.id }} | {{ job.name }} ({{ job.host }})</p>
+  </div>
+  <a href="/instances/new" class="button">+ Deploy Lainnya</a>
+</section>
+
+<section
+  id="deploy-panel"
+  hx-get="/deploy-jobs/{{ job.id }}/panel"
+  hx-trigger="load, every 2s"
+  hx-swap="innerHTML">
+</section>
+{% endblock %}
