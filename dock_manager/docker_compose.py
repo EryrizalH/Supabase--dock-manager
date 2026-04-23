@@ -69,12 +69,18 @@ class DockerComposeService:
             args.append(service)
         return self._run(args)
 
+    def ps(self) -> list[dict]:
+        raw = self._run(["ps", "--format", "json"])
+        if not raw:
+            return []
+        rows = json.loads(raw)
+        if isinstance(rows, list):
+            return rows
+        return []
+
     def status(self) -> str:
         try:
-            raw = self._run(["ps", "--format", "json"])
-            if not raw:
-                return "stopped"
-            rows = json.loads(raw)
+            rows = self.ps()
             if not rows:
                 return "stopped"
             states = {str(row.get("State", "")).lower() for row in rows}

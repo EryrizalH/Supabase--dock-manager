@@ -62,6 +62,8 @@ class SupabaseTemplateService:
         dashboard_password: str,
         gateway_port: int,
         db_port: int,
+        pooler_port: int,
+        kong_https_port: int,
     ) -> dict[str, str]:
         anon_key = random_hex(64)
         service_role_key = random_hex(64)
@@ -79,7 +81,9 @@ class SupabaseTemplateService:
             "API_EXTERNAL_URL": public_url,
             "SITE_URL": public_url,
             "KONG_HTTP_PORT": str(gateway_port),
+            "KONG_HTTPS_PORT": str(kong_https_port),
             "POSTGRES_PORT": str(db_port),
+            "POOLER_PROXY_PORT_TRANSACTION": str(pooler_port),
         }
 
         SupabaseTemplateService.update_env_values(env_path, updates)

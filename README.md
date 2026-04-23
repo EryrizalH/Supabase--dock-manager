@@ -12,7 +12,7 @@ Open source web UI untuk deploy dan mengelola multiple Supabase self-hosted berb
 
 - Admin login lokal
 - Deploy Supabase instance baru dari template official Supabase Docker
-- Auto-generate host port pair untuk Gateway dan Postgres
+- Auto-generate host port triplet untuk Gateway, Postgres, dan Supavisor pooler
 - Start/Stop/Restart instance
 - Delete mode:
   - Preserve data (`docker compose down`)

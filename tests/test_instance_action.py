@@ -9,6 +9,9 @@ class DummyInstance:
     project_name = "sdm_demo"
     base_path = str(Path("data") / "instances" / "demo")
     status = "created"
+    gateway_port = 18014
+    db_port = 18015
+    public_url = "http://127.0.0.1:18014"
 
 
 class DummyQuery:
@@ -68,3 +71,33 @@ def test_start_fallback_to_up_when_no_container(monkeypatch):
     message = service.action(db.instance, "start")
     assert message == "up-ok-1"
     assert db.instance.status == "running"
+
+
+def test_repair_instance_env_syncs_legacy_default_ports(tmp_path):
+    instance_dir = tmp_path / "demo"
+    instance_dir.mkdir()
+    env_path = instance_dir / ".env"
+    env_path.write_text(
+        "KONG_HTTP_PORT=8000\n"
+        "KONG_HTTPS_PORT=8443\n"
+        "POSTGRES_PORT=5432\n"
+        "POOLER_PROXY_PORT_TRANSACTION=6543\n"
+        "SUPABASE_PUBLIC_URL=http://localhost:8000\n"
+        "API_EXTERNAL_URL=http://localhost:8000\n"
+        "SITE_URL=http://localhost:8000\n",
+        encoding="utf-8",
+    )
+
+    instance = DummyInstance()
+    instance.base_path = str(instance_dir)
+
+    InstanceService.repair_instance_env(instance)
+
+    data = env_path.read_text(encoding="utf-8")
+    assert "KONG_HTTP_PORT=18014" in data
+    assert "KONG_HTTPS_PORT=18017" in data
+    assert "POSTGRES_PORT=18015" in data
+    assert "POOLER_PROXY_PORT_TRANSACTION=18016" in data
+    assert "SUPABASE_PUBLIC_URL=http://127.0.0.1:18014" in data
+    assert "API_EXTERNAL_URL=http://127.0.0.1:18014" in data
+    assert "SITE_URL=http://127.0.0.1:18014" in data

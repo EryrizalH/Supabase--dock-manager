@@ -27,9 +27,11 @@ h2 { font-size: 20px; }
 p { margin: 8px 0; }
 
 .row { display: flex; align-items: center; }
+.wrap { flex-wrap: wrap; }
 .space-between { justify-content: space-between; }
 .gap { gap: 8px; }
 .mb { margin-bottom: 14px; }
+.mb-sm { margin-bottom: 8px; }
 .muted { color: var(--muted); }
 
 .card {
@@ -66,6 +68,45 @@ button.danger { background: var(--danger); border-color: var(--danger); }
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 12px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.status-ready {
+  color: #0c6b46;
+  background: #e9f8f0;
+  border-color: #9ed5b7;
+}
+.status-loading {
+  color: #8a5a00;
+  background: #fff6dd;
+  border-color: #e8c66b;
+}
+.status-fail {
+  color: #8a1220;
+  background: #ffe7ea;
+  border-color: #e8a5af;
+}
+
+.readiness-list {
+  display: grid;
+  gap: 10px;
+}
+.readiness-item {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  background: #f7fafc;
+}
+.readiness-item p {
+  margin-bottom: 0;
 }
 
 .detail-grid {

@@ -38,6 +38,15 @@ class InstanceService:
         return self.db.query(Instance).filter(Instance.id == instance_id, Instance.is_deleted.is_(False)).first()
 
     def create_instance(self, name: str, host: str, progress_cb: Callable[[str], None] | None = None) -> Instance:
+        return self.create_instance_with_metadata(name=name, host=host, progress_cb=progress_cb)
+
+    def create_instance_with_metadata(
+        self,
+        name: str,
+        host: str,
+        progress_cb: Callable[[str], None] | None = None,
+        metadata_cb: Callable[[Instance], None] | None = None,
+    ) -> Instance:
         slug_base = slugify(name)
         slug = slug_base
         i = 1
@@ -46,7 +55,7 @@ class InstanceService:
             slug = f"{slug_base}-{i}"
 
         allocator = PortAllocator(self.db, host, settings.port_min, settings.port_max)
-        gateway_port, db_port = allocator.allocate_pair()
+        gateway_port, db_port, pooler_port, kong_https_port = allocator.allocate_quad()
 
         instance_dir = settings.data_dir / "instances" / slug
         project_name = f"sdm_{slug}".replace("-", "_")
@@ -58,7 +67,9 @@ class InstanceService:
         compose_path, env_path = template.fetch(progress_cb=progress_cb)
         template.patch_ports(compose_path, gateway_port=gateway_port, db_port=db_port)
         if progress_cb:
-            progress_cb(f"Allocated ports gateway={gateway_port}, db={db_port}")
+            progress_cb(
+                f"Allocated ports gateway={gateway_port}, db={db_port}, pooler={pooler_port}, https={kong_https_port}"
+            )
         creds = template.patch_env(
             env_path,
             public_url=public_url,
@@ -66,6 +77,8 @@ class InstanceService:
             dashboard_password=random_password(18),
             gateway_port=gateway_port,
             db_port=db_port,
+            pooler_port=pooler_port,
+            kong_https_port=kong_https_port,
         )
 
         instance = Instance(
@@ -86,6 +99,8 @@ class InstanceService:
         self.db.add(instance)
         self.db.commit()
         self.db.refresh(instance)
+        if metadata_cb:
+            metadata_cb(instance)
 
         compose = DockerComposeService(project_name=project_name, compose_path=compose_path, env_path=env_path)
         try:
@@ -189,11 +204,15 @@ class InstanceService:
         env_path = Path(instance.base_path) / ".env"
         if not env_path.exists():
             return
+        pooler_port = instance.db_port + 1
+        kong_https_port = instance.db_port + 2
         SupabaseTemplateService.update_env_values(
             env_path,
             {
                 "KONG_HTTP_PORT": str(instance.gateway_port),
+                "KONG_HTTPS_PORT": str(kong_https_port),
                 "POSTGRES_PORT": str(instance.db_port),
+                "POOLER_PROXY_PORT_TRANSACTION": str(pooler_port),
                 "SUPABASE_PUBLIC_URL": instance.public_url,
                 "API_EXTERNAL_URL": instance.public_url,
                 "SITE_URL": instance.public_url,

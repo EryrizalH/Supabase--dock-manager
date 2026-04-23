@@ -68,6 +68,8 @@ def test_patch_env_sets_random_ports_and_public_urls(tmp_path: Path):
         dashboard_password="secret",
         gateway_port=18014,
         db_port=18015,
+        pooler_port=18016,
+        kong_https_port=18017,
     )
 
     data = env.read_text(encoding="utf-8")
@@ -75,7 +77,9 @@ def test_patch_env_sets_random_ports_and_public_urls(tmp_path: Path):
     assert "API_EXTERNAL_URL=http://127.0.0.1:18014" in data
     assert "SITE_URL=http://127.0.0.1:18014" in data
     assert "KONG_HTTP_PORT=18014" in data
+    assert "KONG_HTTPS_PORT=18017" in data
     assert "POSTGRES_PORT=18015" in data
+    assert "POOLER_PROXY_PORT_TRANSACTION=18016" in data
     assert creds["dashboard_user"] == "supabase"
     assert creds["dashboard_password"] == "secret"
     assert len(creds["anon_key"]) == 64

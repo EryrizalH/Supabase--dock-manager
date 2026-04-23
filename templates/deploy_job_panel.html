@@ -1,11 +1,34 @@
 <div class="card mb">
   <h2>Status: {{ job.status }}</h2>
+  <div class="row gap wrap mb-sm">
+    <span class="status-badge status-{{ readiness_state }}">Readiness: {{ readiness_state }}</span>
+    {% if job.gateway_port %}<span class="pill">Gateway {{ job.gateway_port }}</span>{% endif %}
+    {% if job.db_port %}<span class="pill">DB {{ job.db_port }}</span>{% endif %}
+  </div>
+  {% if job.public_url %}
+  <p><strong>Gateway URL:</strong> <a href="{{ job.public_url }}" target="_blank">{{ job.public_url }}</a></p>
+  {% endif %}
   {% if job.status == "success" and job.instance_id %}
   <p><a href="/instances/{{ job.instance_id }}">Buka instance detail</a></p>
   {% endif %}
   {% if job.status == "failed" and job.error %}
   <p class="error">{{ job.error }}</p>
   {% endif %}
+</div>
+
+<div class="card mb">
+  <h2>Readiness Monitor</h2>
+  <div class="readiness-list">
+    {% for check in readiness_checks %}
+    <div class="readiness-item">
+      <div class="row space-between gap">
+        <strong>{{ check.label }}</strong>
+        <span class="status-badge status-{{ check.state }}">{{ check.state }}</span>
+      </div>
+      <p class="muted">{{ check.detail }}</p>
+    </div>
+    {% endfor %}
+  </div>
 </div>
 
 <div class="card">

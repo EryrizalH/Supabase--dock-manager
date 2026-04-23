@@ -25,16 +25,30 @@ class PortAllocator:
         for gateway, db in rows:
             used.add(gateway)
             used.add(db)
+            used.add(db + 1)
+            used.add(db + 2)
         return used
 
-    def allocate_pair(self) -> tuple[int, int]:
+    def allocate_quad(self) -> tuple[int, int, int, int]:
         reserved = self._reserved()
         for gateway_port in range(self.port_min, self.port_max):
             db_port = gateway_port + 1
-            if db_port > self.port_max:
+            pooler_port = gateway_port + 2
+            kong_https_port = gateway_port + 3
+            if kong_https_port > self.port_max:
                 break
-            if gateway_port in reserved or db_port in reserved:
+            if (
+                gateway_port in reserved
+                or db_port in reserved
+                or pooler_port in reserved
+                or kong_https_port in reserved
+            ):
                 continue
-            if is_port_free(self.host, gateway_port) and is_port_free(self.host, db_port):
-                return gateway_port, db_port
-        raise RuntimeError("No available port pair in configured range.")
+            if (
+                is_port_free(self.host, gateway_port)
+                and is_port_free(self.host, db_port)
+                and is_port_free(self.host, pooler_port)
+                and is_port_free(self.host, kong_https_port)
+            ):
+                return gateway_port, db_port, pooler_port, kong_https_port
+        raise RuntimeError("No available gateway/db/pooler/https port block in configured range.")
